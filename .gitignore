@@ -1,0 +1,41 @@
+# Python: archivos generados
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Variables y secretos
+.env
+.env.*
+!.env.example
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Empaquetado y registros
+build/
+dist/
+*.egg-info/
+*.log
+
+# Datos operativos locales: no publicar empleados ni horarios reales
+data/*.json
+
+# Bases de datos locales y copias
+*.sqlite3
+*.db
+*.bak
+*.backup
+
+# Credenciales locales
+auth_users.json
