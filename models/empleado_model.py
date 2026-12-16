@@ -104,13 +104,15 @@ class EmpleadoModel:
 
     def actualizar_empleado(self, emp_id, **kwargs):
         """Actualiza los datos de un empleado por su ID."""
-        def actualizar_empleado(self, emp_id, **kwargs):
-            for emp in self.empleados:
-                if emp['id'] == emp_id:
-                    for key, val in kwargs.items():
-                        emp[key] = val  # permite agregar campos nuevos
-                break
-        self._guardar()
+        for emp in self.empleados:
+            if emp['id'] == emp_id:
+                for key, val in kwargs.items():
+                    emp[key] = val
+
+                self._guardar()
+                return True
+        return False
+
 
     def eliminar_empleado(self, emp_id):
         """Elimina un empleado y sus registros de pareja."""
