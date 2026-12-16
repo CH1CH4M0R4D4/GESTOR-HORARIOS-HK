@@ -37,12 +37,13 @@ COLORES_JORNADA = {
 
 class HorarioFruverView:
     def __init__(self, parent, horario_model, empleado_model, C,
-                 lunes_str=None, callback=None):
+             lunes_str=None, callback=None, periodo='semana'):
         self.parent         = parent
         self.horario_model  = horario_model
         self.empleado_model = empleado_model
         self.C              = C
         self.callback       = callback
+        self.periodo = periodo
 
         # Semana actual por defecto
         hoy = date.today()
@@ -404,15 +405,33 @@ class HorarioFruverView:
     def _guardar(self):
         """Guarda el horario generado en el modelo."""
         if not self.horario:
-            messagebox.showwarning('Aviso', 'No hay horario generado.')
+            messagebox.showwarning(
+                'Aviso',
+                'No hay horario generado.'
+            )
             return
 
-        self.horario_model.crear_horario(
-            area='Fruver',
-            sede='Ambas',
-            lunes_str=self.lunes_str,
-            periodo='semana'
-        )
+        try:
+            horario_id = self.horario_model.crear_horario(
+                area='Fruver',
+                sede='Ambas',
+                lunes_str=self.lunes_str,
+                periodo=self.periodo,
+                turnos=self.horario
+            )
+        except Exception as error:
+            messagebox.showerror(
+                'Error',
+                f'No se pudo guardar el horario de Fruver:\n{error}'
+            )
+            return
+
+        if not horario_id:
+            messagebox.showerror(
+                'Error',
+                'No se pudo confirmar el guardado del horario.'
+            )
+            return
 
         if self.callback:
             self.callback()

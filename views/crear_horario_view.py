@@ -304,19 +304,43 @@ class CrearHorarioView:
             )
 
     def _confirmar(self):
-        area    = self.area_var.get()
-        print(f'Área seleccionada: {area}')
-        sede    = self.sede_var.get()
+        area = self.area_var.get()
+        sede = self.sede_var.get()
         periodo = self.periodo_var.get()
 
         label_sel = self.semana_var.get()
-        semana    = next(
+        semana = next(
             (s for s in self.semanas_disponibles
              if s['label'] == label_sel),
             self.semanas_disponibles[0]
         )
 
-        # Crear registro en el modelo
+        if area == 'Fruver':
+            from views.horario_fruver_view import HorarioFruverView
+
+            self.win.destroy()
+
+            HorarioFruverView(
+                self.parent,
+                self.horario_model,
+                self.empleado_model,
+                {
+                    'bg': '#F5F0F0',
+                    'card': '#FFFFFF',
+                    'border': '#F0D8D8',
+                    'red': '#CC1C1C',
+                    'green': '#2D8F2D',
+                    'white': '#FFFFFF',
+                    'text': '#1A0505',
+                    'text_dim': '#993030',
+                    'text_muted': '#C08080'
+                },
+                lunes_str=semana['lunes'],
+                callback=self.callback,
+                periodo=periodo
+            )
+            return
+
         self.horario_model.crear_horario(
             area=area,
             sede=sede,
@@ -324,24 +348,7 @@ class CrearHorarioView:
             periodo=periodo
         )
 
-        # Actualizar semáforo
         if self.callback:
             self.callback()
 
         self.win.destroy()
-
-        # Abrir vista específica según área
-        if area == 'Fruver':
-            from views.horario_fruver_view import HorarioFruverView
-            HorarioFruverView(
-                self.parent,
-                self.horario_model,
-                self.empleado_model,
-                {'bg': '#F5F0F0', 'card': '#FFFFFF',
-                 'border': '#F0D8D8', 'red': '#CC1C1C',
-                 'green': '#2D8F2D', 'white': '#FFFFFF',
-                 'text': '#1A0505', 'text_dim': '#993030',
-                 'text_muted': '#C08080'},
-                lunes_str=semana['lunes'],
-                callback=self.callback
-            )

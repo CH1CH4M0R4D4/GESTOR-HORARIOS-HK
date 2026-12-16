@@ -221,26 +221,30 @@ class HorarioModel:
 
     # ── Gestión de horarios ───────────────────────────────────
 
-    def crear_horario(self, area, sede, lunes_str, periodo='semana'):
+
+    def crear_horario(self, area, sede, lunes_str, periodo='semana', turnos=None):
         """
         Crea un horario para un área y sede específica.
         periodo: 'semana' o 'mes'
+        turnos: asignaciones del horario (opcional).
         Retorna el ID del horario creado.
         """
         nuevo_id = self._generar_id()
-        horario  = {
-            'id':          nuevo_id,
-            'area':        area,
-            'sede':        sede,
-            'lunes':       lunes_str,
-            'periodo':     periodo,
-            'estado':      'borrador',
-            'creado_en':   datetime.now().strftime('%Y-%m-%d %H:%M'),
-            'turnos':      [],
+        horario = {
+            'id': nuevo_id,
+            'area': area,
+            'sede': sede,
+            'lunes': lunes_str,
+            'periodo': periodo,
+            'estado': 'borrador',
+            'creado_en': datetime.now().strftime('%Y-%m-%d %H:%M'),
+            'turnos': turnos if turnos is not None else [],
         }
+
         self.horarios.append(horario)
         self._guardar()
         return nuevo_id
+
 
     def get_horario_por_id(self, horario_id):
         return next(
