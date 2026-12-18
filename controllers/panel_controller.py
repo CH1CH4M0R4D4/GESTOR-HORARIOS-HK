@@ -7,16 +7,14 @@ Conecta PanelView con los modelos de horarios y empleados.
 import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from models.horario_model import HorarioModel
-from models.empleado_model import EmpleadoModel
 
 
 class PanelController:
-    def __init__(self, view):
-        self.view            = view
+    def __init__(self, view, horario_model, empleado_model):
+        self.view = view
         self.view.controller = self
-        self.horario_model   = HorarioModel()
-        self.empleado_model  = EmpleadoModel()
+        self.horario_model = horario_model
+        self.empleado_model = empleado_model
 
         # Cargar estado real del semáforo al iniciar
         self.actualizar_semaforo()
@@ -87,7 +85,7 @@ class PanelController:
                     text=detalle
                 )
 
-    # ── Crear horario ─────────────────────────────────────────
+# ── Crear horario ─────────────────────────────────────────
 
     def abrir_crear_horario(self):
         """

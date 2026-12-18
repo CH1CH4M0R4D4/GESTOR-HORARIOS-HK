@@ -66,11 +66,46 @@ class AuthController:
         self._abrir_panel(usuario, rol)
 
     def _abrir_panel(self, usuario, rol):
-        for widget in self.view.root.winfo_children():
-            widget.destroy()
-
         from views.panel_view import PanelView
         from controllers.panel_controller import PanelController
 
-        panel_view = PanelView(self.view.root, usuario, rol)
-        PanelController(panel_view)
+        from models.horario_model import HorarioModel
+        from models.empleado_model import EmpleadoModel
+
+        # Preparar los modelos antes de modificar la pantalla de acceso.
+        try:
+            horario_model = HorarioModel()
+            empleado_model = EmpleadoModel()
+
+        except (OSError, ValueError):
+            from tkinter import messagebox
+
+            mensaje = (
+                "No fue posible cargar los datos del sistema.\n\n"
+                "Verifique los archivos JSON de horarios y empleados "
+                "o solicite asistencia técnica."
+            )
+
+            self.view.error_var.set(
+                "No se pudieron cargar los datos del sistema."
+            )
+
+            messagebox.showerror(
+                "Error al cargar los datos",
+                mensaje,
+                parent=self.view.root
+            )
+            return
+
+        # Los modelos están preparados: ahora se puede cambiar la pantalla.
+        for widget in self.view.root.winfo_children():
+            widget.destroy()
+
+        panel_view = PanelView(
+            self.view.root,
+            usuario,
+            rol,
+            horario_model,
+        )
+
+        PanelController(panel_view, horario_model, empleado_model)

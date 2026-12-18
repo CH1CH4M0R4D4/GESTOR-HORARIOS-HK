@@ -1,7 +1,6 @@
 import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from models.horario_model import HorarioModel
 import tkinter as tk
 from tkinter import messagebox
 import math
@@ -65,7 +64,7 @@ FONT_BADGE  = ('Segoe UI', 8, 'bold')
 FONT_TINY   = ('Segoe UI', 8)
 
 class PanelView:
-    def __init__(self, root, usuario, rol):
+    def __init__(self, root, usuario, rol, horario_model):
         self.root = root
         self.usuario = usuario
         self.rol = rol
@@ -74,7 +73,7 @@ class PanelView:
         self.angle = 0.0
         self.controller: 'PanelController | None' = None
         self._iconos = {}
-        self.horario_model = HorarioModel()
+        self.horario_model = horario_model
         self._cargar_iconos()
         self._build_ui()
         self._animate_logo()
