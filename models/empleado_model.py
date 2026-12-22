@@ -3,9 +3,9 @@ Modelo de empleados — Gestor de Horarios HK v1.0.0
 Gestiona el registro de personal por área y sede sin límite de personas.
 """
 
-import json
 import os
 
+from .json_storage import cargar_json, guardar_json
 # Ruta del archivo de datos
 
 DATA_DIR  = os.path.join(os.path.dirname(__file__), '..', 'data')
@@ -52,28 +52,31 @@ class EmpleadoModel:
         os.makedirs(DATA_DIR, exist_ok=True)
 
     def _cargar(self):
-        """Carga los datos desde el archivo JSON."""
-        if os.path.exists(DATA_FILE):
-            try:
-                with open(DATA_FILE, 'r', encoding='utf-8') as f:
-                    data = json.load(f)
-                self.empleados = data.get('empleados', [])
-                self.parejas   = data.get('parejas', [])
-            except Exception:
-                self.empleados = []
-                self.parejas   = []
-        else:
-            self.empleados = []
-            self.parejas   = []
-            self._guardar()
+        """Carga y valida los datos desde el archivo JSON."""
+        data = cargar_json(
+            DATA_FILE,
+            {
+                'empleados': [],
+                'parejas': [],
+            }
+        )
+
+        self.empleados = data['empleados']
+        self.parejas = data['parejas']
 
     def _guardar(self):
-        """Guarda los datos en el archivo JSON."""
-        with open(DATA_FILE, 'w', encoding='utf-8') as f:
-            json.dump({
+        """Guarda los datos mediante escritura segura."""
+        guardar_json(
+            DATA_FILE,
+            {
                 'empleados': self.empleados,
-                'parejas':   self.parejas,
-            }, f, ensure_ascii=False, indent=2)
+                'parejas': self.parejas,
+            },
+            {
+                'empleados': [],
+                'parejas': [],
+            }
+        )
 
     # ── CRUD Empleados ────────────────────────────────────────
     

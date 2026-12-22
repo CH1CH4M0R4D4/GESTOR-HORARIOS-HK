@@ -4,9 +4,10 @@ Gestiona la creación de horarios por área aplicando los patrones definidos par
 Detectando automáticamente la semana y mes actual.
 """
 
-import json
 import os
 from datetime import datetime, timedelta, date
+
+from .json_storage import cargar_json, guardar_json
 
 # ── Rutas de datos ────────────────────────────────────────────
 DATA_DIR  = os.path.join(os.path.dirname(__file__), '..', 'data')
@@ -115,26 +116,31 @@ class HorarioModel:
         os.makedirs(DATA_DIR, exist_ok=True)
 
     def _cargar(self):
-        if os.path.exists(DATA_FILE):
-            try:
-                with open(DATA_FILE, 'r', encoding='utf-8') as f:
-                    data = json.load(f)
-                self.horarios = data.get('horarios', [])
-                self.eventos  = data.get('eventos',  [])
-            except Exception:
-                self.horarios = []
-                self.eventos  = []
-        else:
-            self.horarios = []
-            self.eventos  = []
-            self._guardar()
+        """Carga y valida los datos desde el archivo JSON."""
+        data = cargar_json(
+            DATA_FILE,
+            {
+                'horarios': [],
+                'eventos': [],
+            }
+        )
+
+        self.horarios = data['horarios']
+        self.eventos = data['eventos']
 
     def _guardar(self):
-        with open(DATA_FILE, 'w', encoding='utf-8') as f:
-            json.dump({
+        """Guarda los datos mediante escritura segura."""
+        guardar_json(
+            DATA_FILE,
+            {
                 'horarios': self.horarios,
-                'eventos':  self.eventos,
-            }, f, ensure_ascii=False, indent=2)
+                'eventos': self.eventos,
+            },
+            {
+                'horarios': [],
+                'eventos': [],
+            }
+        )
 
     # ── Detección de semana y fecha ───────────────────────────
 
